@@ -1,0 +1,32 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_nvhsession_free: (a: number, b: number) => void;
+export const nvhsession_band_sum_vs_rpm: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const nvhsession_colormap_db: (a: number) => [number, number, number, number];
+export const nvhsession_db_max: (a: number) => [number, number, number];
+export const nvhsession_db_min: (a: number) => [number, number, number];
+export const nvhsession_export_band_sum_csv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const nvhsession_export_third_csv: (a: number, b: number) => [number, number, number, number];
+export const nvhsession_freq_count: (a: number) => [number, number, number];
+export const nvhsession_freqs: (a: number) => [number, number, number, number];
+export const nvhsession_load_demo: (a: number, b: number, c: number) => [number, number];
+export const nvhsession_load_text: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+export const nvhsession_meta_json: (a: number) => [number, number, number, number];
+export const nvhsession_new: () => number;
+export const nvhsession_octave_centers: (a: number) => [number, number, number, number];
+export const nvhsession_octave_labels: (a: number) => [number, number, number, number];
+export const nvhsession_order_cut: (a: number, b: number) => [number, number, number, number];
+export const nvhsession_overall_vs_rpm: (a: number, b: number) => [number, number, number, number];
+export const nvhsession_rpm_count: (a: number) => [number, number, number];
+export const nvhsession_rpms: (a: number) => [number, number, number, number];
+export const nvhsession_slice_json: (a: number, b: number) => [number, number, number, number];
+export const nvhsession_third_centers: (a: number) => [number, number, number, number];
+export const nvhsession_third_labels: (a: number) => [number, number, number, number];
+export const start: () => void;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_start: () => void;

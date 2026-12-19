@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>nvh-octave · Stage 5 NVH Post</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f8f8a'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-size='12' font-family='sans-serif' fill='white'%3ENV%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="mark">NV</span>
+          <div>
+            <strong>nvh-octave</strong>
+            <small>Stage 5 · 500–6000 rpm AutoPower / IEC 61260 post-processor</small>
+          </div>
+        </div>
+        <nav class="pipeline" aria-label="shvyac CAE pipeline">
+          <a href="https://cae.shvtech.com/apps/piston-cad/" target="_blank" rel="noopener">1 CAD</a>
+          <span class="arrow">→</span>
+          <a href="https://cae.shvtech.com/apps/piston-mesher/" target="_blank" rel="noopener">2 Mesher</a>
+          <span class="arrow">→</span>
+          <a href="https://github.com/shvyac/mbd-rust" target="_blank" rel="noopener">3 MBD Solver</a>
+          <span class="arrow">→</span>
+          <a href="https://cae.shvtech.com/apps/piston-post/" target="_blank" rel="noopener">4 3D Post</a>
+          <span class="arrow">→</span>
+          <span class="stage active">5 NVH Octave</span>
+        </nav>
+        <div class="status" id="status">Loading WASM core…</div>
+      </header>
+
+      <div class="toolbar">
+        <label class="inline">
+          Demo
+          <select id="demo-select">
+            <option value="single">86 mm Fired Single-Cylinder (4-stroke, 500–6000 rpm)</option>
+            <option value="inline4">86 mm Inline-4 Fired Engine (500–6000 rpm)</option>
+            <option value="slap">Piston Slap &amp; Skirt Mode Focus (500–6000 rpm)</option>
+          </select>
+        </label>
+        <button id="btn-demo" type="button">Reload demo</button>
+        <label class="file-btn">
+          Load JSON / CSV
+          <input id="file-input" type="file" accept=".json,.csv,application/json,text/csv,text/plain" />
+        </label>
+        <button id="btn-export-oct" type="button">Export 1/3-Octave CSV</button>
+        <button id="btn-export-sum" type="button">Export Band-Sum vs RPM CSV</button>
+        <button id="btn-png" type="button">Export PNG</button>
+        <span class="spacer"></span>
+        <button id="btn-play" type="button">Play</button>
+        <label class="inline">
+          Speed
+          <select id="speed-select">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <div class="readout" id="rpm-readout">3500.00 rpm</div>
+      </div>
+
+      <div class="controls">
+        <label class="inline">
+          Colormap
+          <select id="cmap-select">
+            <option value="jet" selected>Testlab Classic / Jet</option>
+            <option value="turbo">Turbo</option>
+            <option value="viridis">Viridis</option>
+            <option value="inferno">Inferno</option>
+          </select>
+        </label>
+        <label class="inline">
+          Frequency
+          <select id="freq-select">
+            <option value="2667" selected>0–2667 Hz</option>
+            <option value="6000">0–6000 Hz</option>
+            <option value="20000">0–20000 Hz</option>
+          </select>
+        </label>
+        <label class="check"><input id="tog-orders" type="checkbox" checked /> Engine orders</label>
+        <label class="inline">
+          Scale
+          <select id="scale-mode">
+            <option value="auto" selected>Auto</option>
+            <option value="manual">Manual</option>
+          </select>
+        </label>
+        <label class="inline">dB min <input id="db-min" type="number" step="1" value="-10" /></label>
+        <label class="inline">dB max <input id="db-max" type="number" step="1" value="90" /></label>
+        <span class="sep"></span>
+        <div class="seg" id="oct-mode">
+          <button data-oct="third" class="active" type="button">1/3 Octave</button>
+          <button data-oct="full" type="button">1/1 Octave</button>
+        </div>
+        <div class="seg" id="weight-mode">
+          <button data-w="L" class="active" type="button">dB (L)</button>
+          <button data-w="A" type="button">dB (A)</button>
+        </div>
+        <label class="check"><input id="tog-oa" type="checkbox" checked /> Sum chart: Overall A</label>
+        <label class="check"><input id="tog-ol" type="checkbox" /> Sum chart: Overall L</label>
+        <label class="inline">
+          Order cuts
+          <select id="order-cuts" multiple size="1" title="Ctrl/Cmd-click to select multiple">
+            <option value="1" selected>1×</option>
+            <option value="2" selected>2×</option>
+            <option value="4" selected>4×</option>
+            <option value="0.5">0.5×</option>
+            <option value="3">3×</option>
+            <option value="6">6×</option>
+          </select>
+        </label>
+      </div>
+
+      <main class="workspace">
+        <section class="panel colormap-panel">
+          <div class="panel-head">
+            <h2>Engine Tacho RPM vs Frequency · AutoPower</h2>
+            <span id="map-caption">dB (Pa) · 500–6000 rpm</span>
+          </div>
+          <div class="map-wrap">
+            <div class="canvas-host">
+              <canvas id="colormap"></canvas>
+            </div>
+            <div class="colorbar">
+              <canvas id="colorbar-canvas" width="18" height="220"></canvas>
+              <div class="cb-labels">
+                <span id="cb-max">90.00</span>
+                <span id="cb-mid">40.00</span>
+                <span id="cb-min">-10.00</span>
+              </div>
+              <div class="cb-title" id="cb-title">dB (Pa)</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bottom">
+          <section class="panel octave-panel">
+            <div class="panel-head">
+              <h2 id="oct-title">1/3-Octave Band Spectrum</h2>
+              <span id="oct-caption">at cursor RPM · click or drag to select bands</span>
+            </div>
+            <div class="canvas-host">
+              <canvas id="octave"></canvas>
+            </div>
+          </section>
+          <section class="panel sum-panel">
+            <div class="panel-head">
+              <h2>Sum of selected octaves versus rpm</h2>
+              <span id="sum-caption">energetic band sum · 500–6000 rpm</span>
+            </div>
+            <div class="canvas-host">
+              <canvas id="sumchart"></canvas>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="playback">
+        <span>500</span>
+        <input id="scrubber" type="range" min="500" max="6000" step="1" value="3500" />
+        <span>6000 rpm</span>
+        <div class="hint">Drag the colormap cursor, octave bars, or this scrubber. Default selection: 250 Hz &amp; 315 Hz.</div>
+      </footer>
+      <div class="loading" id="loading">Synthesizing 500–6000 rpm AutoPower sweep…</div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
