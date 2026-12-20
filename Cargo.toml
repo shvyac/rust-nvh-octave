@@ -1,0 +1,8 @@
+[workspace]
+members = ["crates/nvh-core", "crates/nvh-wasm"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

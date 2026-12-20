@@ -1,0 +1,16 @@
+[package]
+name = "nvh-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "WebAssembly bindings for the rust-nvh-octave NVH post-processor"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nvh-core = { path = "../nvh-core" }
+wasm-bindgen = "0.2.100"
+js-sys = "0.3.77"
+console_error_panic_hook = "0.1.7"
+serde_json = "1"

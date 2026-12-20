@@ -1,0 +1,17 @@
+{
+  "name": "rust-nvh-octave",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config web/vite.config.ts --host 127.0.0.1 --port 4173",
+    "build": "tsc --noEmit -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts --host 127.0.0.1 --port 4173",
+    "test": "cargo test --workspace",
+    "wasm": "wasm-pack build crates/nvh-wasm --target web --release --out-dir ../../web/pkg --out-name nvh_wasm && rm -f web/pkg/.gitignore"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}

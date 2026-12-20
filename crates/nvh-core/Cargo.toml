@@ -1,0 +1,13 @@
+[package]
+name = "nvh-core"
+version = "0.1.0"
+edition = "2021"
+description = "FFT AutoPower, IEC 61260 octave bands, IEC 61672 A-weighting, and 500–6000 rpm NVH sweep synthesis"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+approx = "0.5"
